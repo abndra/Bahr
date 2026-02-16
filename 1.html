@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>خلفية غابة متحركة</title>
+<style>
+  body, html {
+    margin: 0;
+    padding: 0;
+    height: 100%;
+    overflow: hidden;
+    font-family: sans-serif;
+  }
+
+  /* الحاوية */
+  .background {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-image: url('https://images.unsplash.com/photo-1501785888041-af3ef285b470?auto=format&fit=crop&w=1950&q=80'); /* صورة الغابة */
+    background-size: cover;
+    background-position: center;
+    animation: zoomMove 20s ease-in-out infinite alternate;
+  }
+
+  /* تأثير التكبير والتحريك */
+  @keyframes zoomMove {
+    0% {
+      transform: scale(1) translate(0px, 0px);
+    }
+    50% {
+      transform: scale(1.1) translate(10px, 5px);
+    }
+    100% {
+      transform: scale(1.2) translate(-10px, -5px);
+    }
+  }
+
+  /* مثال محتوى على الخلفية */
+  .content {
+    position: relative;
+    z-index: 2;
+    color: white;
+    text-align: center;
+    top: 40%;
+    font-size: 2em;
+    text-shadow: 2px 2px 5px black;
+  }
+</style>
+</head>
+<body>
+
+<div class="background"></div>
+
+<div class="content">
+  مرحباً بك في الغابة 🌳
+</div>
+
+</body>
+</html>

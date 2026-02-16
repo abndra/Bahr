@@ -1,0 +1,665 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>إدارة الخيارات - bahr</title>
+<link rel="icon" href="images/bahr.png" />
+<link href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@400;500;600;700;800&family=Fredoka:wght@400;500;600;700&family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root {
+  --primary: #2563eb;
+  --primary-light: #60a5fa;
+  --primary-dark: #1e40af;
+  --accent: #6366f1;
+  --accent-light: #818cf8;
+  --bg-dark: #0b1224;
+  --bg-mid: #0f1a3a;
+  --bg-darker: #070d1c;
+  --card-bg: rgba(12, 20, 48, 0.88);
+  --border-color: rgba(96, 165, 250, 0.15);
+  --text: #f1f5f9;
+  --text-muted: #94a3b8;
+  --success: #10b981;
+  --gold: #fbbf24;
+  --danger: #ef4444;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  font-family: 'Tajawal', 'Baloo Bhaijaan 2', 'Fredoka', sans-serif;
+  background: linear-gradient(160deg, var(--bg-dark) 0%, var(--bg-mid) 40%, var(--bg-darker) 100%);
+  color: var(--text);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+body::before {
+  content: '';
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background:
+    radial-gradient(1.5px 1.5px at 10% 20%, rgba(96, 165, 250, 0.3), transparent),
+    radial-gradient(1px 1px at 30% 60%, rgba(99, 102, 241, 0.22), transparent),
+    radial-gradient(1.5px 1.5px at 50% 30%, rgba(96, 165, 250, 0.2), transparent),
+    radial-gradient(1px 1px at 70% 80%, rgba(37, 99, 235, 0.25), transparent);
+  pointer-events: none;
+  z-index: 0;
+  animation: shimmer 6s ease-in-out infinite alternate;
+}
+@keyframes shimmer { 0% { opacity: 0.4; } 100% { opacity: 1; } }
+
+.bg-orb {
+  position: fixed;
+  border-radius: 50%;
+  filter: blur(90px);
+  pointer-events: none;
+  z-index: 0;
+  animation: orbDrift 12s ease-in-out infinite;
+}
+.bg-orb-1 { width: 300px; height: 300px; background: rgba(37, 99, 235, 0.12); top: -80px; left: -60px; }
+.bg-orb-2 { width: 240px; height: 240px; background: rgba(99, 102, 241, 0.08); bottom: -40px; right: -40px; animation-delay: 4s; }
+@keyframes orbDrift {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  33% { transform: translate(20px, -18px) scale(1.06); }
+  66% { transform: translate(-12px, 10px) scale(0.95); }
+}
+
+.navbar {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  background: rgba(10, 16, 36, 0.92);
+  backdrop-filter: blur(24px);
+  border-bottom: 1px solid var(--border-color);
+  padding: 0 18px;
+  display: flex; align-items: center; justify-content: space-between;
+  z-index: 1000; height: 56px;
+}
+.nav-group { display: flex; align-items: center; gap: 10px; }
+.nav-btn {
+  display: flex; align-items: center; justify-content: center;
+  padding: 8px 16px;
+  background: rgba(37, 99, 235, 0.08);
+  border: 1.5px solid rgba(37, 99, 235, 0.2);
+  border-radius: 12px;
+  color: var(--text); font-weight: 700; font-size: 0.82rem;
+  cursor: pointer; gap: 7px; font-family: inherit;
+  transition: all 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+  text-decoration: none;
+}
+.nav-btn:hover {
+  background: rgba(37, 99, 235, 0.15);
+  border-color: var(--primary);
+  transform: translateY(-2px);
+}
+.nav-btn.save {
+  background: linear-gradient(135deg, rgba(16, 185, 129, 0.15), rgba(5, 150, 105, 0.1));
+  border-color: rgba(16, 185, 129, 0.4);
+  color: var(--success);
+}
+.nav-btn.save:hover { background: var(--success); color: white; }
+.nav-btn svg { width: 14px; height: 14px; flex-shrink: 0; }
+
+.page-title-nav {
+  font-size: 1.1rem; font-weight: 800;
+  background: linear-gradient(135deg, var(--primary-light), var(--accent-light));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.main-content {
+  padding: 80px 20px 40px;
+  max-width: 900px;
+  margin: 0 auto;
+  position: relative;
+  z-index: 10;
+}
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(25px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.page-header {
+  margin-bottom: 30px;
+  animation: fadeUp 0.7s ease;
+}
+.page-title {
+  font-size: 2rem; font-weight: 900;
+  background: linear-gradient(135deg, var(--primary-light), var(--accent-light));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  margin-bottom: 8px;
+}
+.page-desc { color: var(--text-muted); font-size: 0.95rem; }
+
+.tabs { display: flex; gap: 0; margin-bottom: 25px; }
+.tab {
+  flex: 1; padding: 14px 20px;
+  background: var(--card-bg);
+  border: 2px solid var(--border-color);
+  cursor: pointer;
+  transition: all 0.3s ease;
+  text-align: center;
+  font-family: inherit;
+  font-weight: 700;
+  font-size: 0.92rem;
+  color: var(--text-muted);
+  backdrop-filter: blur(10px);
+  display: flex; align-items: center; justify-content: center; gap: 10px;
+}
+.tab:first-child { border-radius: 0 14px 14px 0; }
+.tab:last-child { border-radius: 14px 0 0 14px; }
+.tab.active {
+  border-color: var(--primary);
+  color: var(--text);
+  background: linear-gradient(145deg, rgba(37, 99, 235, 0.12), var(--card-bg));
+}
+.tab img { width: 22px; height: 22px; }
+
+.section {
+  display: none;
+  animation: fadeUp 0.4s ease;
+}
+.section.active { display: block; }
+
+.card {
+  background: var(--card-bg);
+  border: 1px solid var(--border-color);
+  border-radius: 16px;
+  padding: 22px;
+  backdrop-filter: blur(24px);
+  margin-bottom: 20px;
+}
+
+.card-title {
+  font-size: 1rem; font-weight: 700;
+  margin-bottom: 15px;
+  display: flex; align-items: center; gap: 10px;
+}
+.card-title img { width: 20px; height: 20px; }
+
+.items-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+  gap: 12px;
+  margin-bottom: 15px;
+}
+
+.option-card {
+  background: rgba(0,0,0,0.2);
+  border: 1.5px solid var(--border-color);
+  border-radius: 12px;
+  padding: 12px;
+  text-align: center;
+  transition: all 0.3s ease;
+  position: relative;
+}
+.option-card:hover { border-color: var(--primary); transform: translateY(-3px); }
+.option-card img {
+  width: 50px; height: 50px;
+  object-fit: contain;
+  border-radius: 8px;
+  margin-bottom: 8px;
+}
+.option-card .name {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--text);
+  word-break: break-word;
+}
+.option-card .delete-opt {
+  position: absolute; top: 5px; left: 5px;
+  width: 22px; height: 22px;
+  background: rgba(239, 68, 68, 0.8);
+  border: none; border-radius: 50%;
+  color: white; cursor: pointer;
+  font-size: 0.7rem; font-weight: 900;
+  display: flex; align-items: center; justify-content: center;
+  opacity: 0; transition: opacity 0.2s;
+}
+.option-card:hover .delete-opt { opacity: 1; }
+
+.add-form {
+  display: flex; gap: 10px; flex-wrap: wrap;
+  padding: 15px;
+  background: rgba(0,0,0,0.15);
+  border: 1px dashed rgba(37, 99, 235, 0.3);
+  border-radius: 12px;
+}
+.add-form input[type="text"] {
+  flex: 1; min-width: 120px; padding: 10px 14px;
+  background: rgba(0,0,0,0.3);
+  border: 1px solid var(--border-color);
+  border-radius: 10px;
+  color: var(--text); font-family: inherit; font-size: 0.9rem;
+}
+.add-form input[type="text"]:focus { outline: none; border-color: var(--primary); }
+.add-form input[type="text"]::placeholder { color: var(--text-muted); }
+
+.add-form-btn {
+  padding: 10px 20px;
+  background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+  border: none; border-radius: 10px;
+  color: white; font-weight: 700;
+  cursor: pointer; font-family: inherit;
+  transition: all 0.3s ease;
+}
+.add-form-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 25px rgba(37, 99, 235, 0.4); }
+
+/* Style card specific */
+.style-card {
+  background: rgba(0,0,0,0.2);
+  border: 1.5px solid var(--border-color);
+  border-radius: 14px;
+  padding: 18px;
+  margin-bottom: 15px;
+  transition: all 0.3s ease;
+  position: relative;
+}
+.style-card:hover { border-color: var(--primary); }
+.style-card .style-name {
+  font-size: 1rem; font-weight: 700;
+  margin-bottom: 12px;
+  display: flex; align-items: center; justify-content: space-between;
+}
+.style-card .style-preview {
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px;
+}
+.style-card .style-field {
+  text-align: center;
+}
+.style-card .style-field img {
+  width: 45px; height: 45px; object-fit: contain; border-radius: 8px;
+  border: 1px solid var(--border-color);
+  margin-bottom: 5px;
+}
+.style-card .style-field .field-name {
+  font-size: 0.7rem; color: var(--text-muted);
+}
+.style-card .delete-style {
+  background: rgba(239, 68, 68, 0.1);
+  border: 1px solid rgba(239, 68, 68, 0.3);
+  border-radius: 8px;
+  color: var(--danger);
+  padding: 5px 12px;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 0.8rem;
+  font-weight: 600;
+  transition: all 0.3s ease;
+}
+.style-card .delete-style:hover { background: var(--danger); color: white; }
+
+.toast {
+  position: fixed; top: 20px; left: 50%;
+  transform: translateX(-50%) translateY(-120%) scale(0.9);
+  padding: 14px 28px; border-radius: 16px;
+  font-size: 0.88rem; font-weight: 700; color: white;
+  z-index: 9999;
+  transition: all 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+  backdrop-filter: blur(16px);
+  max-width: 380px; text-align: center; font-family: inherit;
+  box-shadow: 0 12px 40px rgba(0,0,0,0.35);
+  opacity: 0; visibility: hidden;
+}
+.toast.show { transform: translateX(-50%) translateY(0) scale(1); opacity: 1; visibility: visible; }
+.toast.success { background: linear-gradient(135deg, rgba(16, 185, 129, 0.95), rgba(5, 150, 105, 0.95)); border: 1px solid rgba(16, 185, 129, 0.5); }
+.toast.error { background: linear-gradient(135deg, rgba(220, 50, 50, 0.95), rgba(180, 30, 30, 0.95)); border: 1px solid rgba(239, 68, 68, 0.5); }
+
+@media (max-width: 768px) {
+  .tabs { flex-direction: column; }
+  .tab { border-radius: 12px !important; }
+  .items-grid { grid-template-columns: repeat(auto-fill, minmax(90px, 1fr)); }
+}
+</style>
+</head>
+<body>
+
+<div class="bg-orb bg-orb-1"></div>
+<div class="bg-orb bg-orb-2"></div>
+<div class="toast" id="toast"></div>
+
+<nav class="navbar">
+  <div class="nav-group">
+    <a href="myactivities.html" class="nav-btn">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
+      <span>رجوع</span>
+    </a>
+    <div class="page-title-nav">⚙️ إدارة الخيارات</div>
+  </div>
+  <div class="nav-group">
+    <button class="nav-btn save" id="saveAllBtn">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+      <span>حفظ الكل</span>
+    </button>
+  </div>
+</nav>
+
+<main class="main-content">
+  <div class="page-header">
+    <h1 class="page-title">⚙️ إدارة الخيارات</h1>
+    <p class="page-desc">أضف وأدر المؤشرات والخلفيات والأصوات والهويات البصرية</p>
+  </div>
+
+  <div class="tabs">
+    <button class="tab active" data-tab="mouse">
+      <img src="https://img.icons8.com/3d-fluency/94/cursor.png" alt="" />
+      المؤشرات
+    </button>
+    <button class="tab" data-tab="background">
+      <img src="https://img.icons8.com/3d-fluency/94/image.png" alt="" />
+      الخلفيات
+    </button>
+    <button class="tab" data-tab="sound">
+      <img src="https://img.icons8.com/3d-fluency/94/speaker.png" alt="" />
+      الأصوات
+    </button>
+    <button class="tab" data-tab="style">
+      <img src="https://img.icons8.com/3d-fluency/94/paint-palette.png" alt="" />
+      الهويات البصرية
+    </button>
+  </div>
+
+  <!-- Mouse/Cursor Section -->
+  <div class="section active" id="section-mouse">
+    <div class="card">
+      <h3 class="card-title">
+        <img src="https://img.icons8.com/3d-fluency/94/cursor.png" alt="" />
+        أشكال المؤشر
+      </h3>
+      <div class="items-grid" id="mouseGrid"></div>
+      <div class="add-form">
+        <input type="text" id="mouseNameInput" placeholder="اسم المؤشر" />
+        <input type="text" id="mouseUrlInput" placeholder="رابط صورة المؤشر" />
+        <button class="add-form-btn" id="addMouseBtn">+ إضافة</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Background Section -->
+  <div class="section" id="section-background">
+    <div class="card">
+      <h3 class="card-title">
+        <img src="https://img.icons8.com/3d-fluency/94/image.png" alt="" />
+        الخلفيات
+      </h3>
+      <div class="items-grid" id="bgGrid"></div>
+      <div class="add-form">
+        <input type="text" id="bgNameInput" placeholder="اسم الخلفية" />
+        <input type="text" id="bgUrlInput" placeholder="رابط صورة الخلفية" />
+        <button class="add-form-btn" id="addBgBtn">+ إضافة</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sound Section -->
+  <div class="section" id="section-sound">
+    <div class="card">
+      <h3 class="card-title">
+        <img src="https://img.icons8.com/3d-fluency/94/speaker.png" alt="" />
+        الأصوات
+      </h3>
+      <div class="items-grid" id="soundGrid"></div>
+      <div class="add-form">
+        <input type="text" id="soundNameInput" placeholder="اسم الصوت" />
+        <input type="text" id="soundUrlInput" placeholder="رابط ملف الصوت" />
+        <button class="add-form-btn" id="addSoundBtn">+ إضافة</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Style/Visual Identity Section -->
+  <div class="section" id="section-style">
+    <div class="card">
+      <h3 class="card-title">
+        <img src="https://img.icons8.com/3d-fluency/94/paint-palette.png" alt="" />
+        الهويات البصرية
+      </h3>
+      <div id="stylesList"></div>
+      <div class="add-form" style="flex-direction: column; gap: 12px;">
+        <input type="text" id="styleNameInput" placeholder="اسم الهوية (مثال: scary)" style="width:100%;" />
+        <input type="text" id="styleImageInput" placeholder="رابط صورة الهوية (image)" style="width:100%;" />
+        <input type="text" id="styleBgInput" placeholder="رابط الخلفية (background)" style="width:100%;" />
+        <input type="text" id="styleCircleInput" placeholder="رابط خلفية العجلة (circle)" style="width:100%;" />
+        <input type="text" id="styleMouseInput" placeholder="رابط المؤشر (mouse)" style="width:100%;" />
+        <button class="add-form-btn" id="addStyleBtn" style="width:100%;">+ إضافة هوية بصرية</button>
+      </div>
+    </div>
+  </div>
+</main>
+
+<script type="module">
+import {
+  auth, db, doc, getDoc, updateDoc,
+} from './bahr.js';
+import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+import { setDoc } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+const userId = localStorage.getItem('bahr_userId');
+if (!userId) window.location.href = 'login.html';
+
+let optionsData = { mouse: {}, background: {}, sound: {}, style: {} };
+const toast = document.getElementById('toast');
+
+function showToast(message, type = 'success') {
+  toast.textContent = message;
+  toast.className = `toast ${type} show`;
+  setTimeout(() => { toast.className = 'toast'; }, 3500);
+}
+
+// Tabs
+document.querySelectorAll('.tab').forEach(tab => {
+  tab.addEventListener('click', () => {
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    tab.classList.add('active');
+    document.getElementById(`section-${tab.dataset.tab}`).classList.add('active');
+  });
+});
+
+async function loadOptions() {
+  try {
+    const optionsRef = doc(db, 'options', 'options');
+    const snap = await getDoc(optionsRef);
+    if (snap.exists()) {
+      const data = snap.data();
+      optionsData.mouse = data.mouse || {};
+      optionsData.background = data.background || {};
+      optionsData.sound = data.sound || {};
+      optionsData.style = data.style || {};
+    }
+  } catch (e) {
+    console.log('Could not load options:', e);
+  }
+  renderAll();
+}
+
+function renderAll() {
+  renderMouseOptions();
+  renderBgOptions();
+  renderSoundOptions();
+  renderStyleOptions();
+}
+
+function renderMouseOptions() {
+  const grid = document.getElementById('mouseGrid');
+  grid.innerHTML = '';
+  Object.keys(optionsData.mouse).forEach(key => {
+    const url = optionsData.mouse[key];
+    grid.innerHTML += `
+      <div class="option-card">
+        <button class="delete-opt" data-type="mouse" data-key="${key}">×</button>
+        <img src="${url}" alt="${key}" />
+        <div class="name">${key}</div>
+      </div>
+    `;
+  });
+  attachDeleteListeners();
+}
+
+function renderBgOptions() {
+  const grid = document.getElementById('bgGrid');
+  grid.innerHTML = '';
+  Object.keys(optionsData.background).forEach(key => {
+    const url = optionsData.background[key];
+    grid.innerHTML += `
+      <div class="option-card">
+        <button class="delete-opt" data-type="background" data-key="${key}">×</button>
+        <img src="${url}" alt="${key}" style="width:100%; height:60px; object-fit:cover;" />
+        <div class="name">${key}</div>
+      </div>
+    `;
+  });
+  attachDeleteListeners();
+}
+
+function renderSoundOptions() {
+  const grid = document.getElementById('soundGrid');
+  grid.innerHTML = '';
+  Object.keys(optionsData.sound).forEach(key => {
+    const url = optionsData.sound[key];
+    grid.innerHTML += `
+      <div class="option-card">
+        <button class="delete-opt" data-type="sound" data-key="${key}">×</button>
+        <div style="font-size:2rem; margin-bottom:8px;">🔊</div>
+        <div class="name">${key}</div>
+        <button onclick="new Audio('${url}').play()" style="margin-top:5px; padding:4px 10px; background:var(--primary); border:none; border-radius:6px; color:white; cursor:pointer; font-family:inherit; font-size:0.7rem;">▶ تشغيل</button>
+      </div>
+    `;
+  });
+  attachDeleteListeners();
+}
+
+function renderStyleOptions() {
+  const list = document.getElementById('stylesList');
+  list.innerHTML = '';
+  Object.keys(optionsData.style).forEach(key => {
+    const style = optionsData.style[key];
+    list.innerHTML += `
+      <div class="style-card">
+        <div class="style-name">
+          <span>🎨 ${key}</span>
+          <button class="delete-style" data-key="${key}">حذف</button>
+        </div>
+        <div class="style-preview">
+          <div class="style-field">
+            <img src="${style.image || ''}" alt="" onerror="this.style.display='none'" />
+            <div class="field-name">صورة</div>
+          </div>
+          <div class="style-field">
+            <img src="${style.background || ''}" alt="" style="object-fit:cover;" onerror="this.style.display='none'" />
+            <div class="field-name">خلفية</div>
+          </div>
+          <div class="style-field">
+            <img src="${style.circle || ''}" alt="" onerror="this.style.display='none'" />
+            <div class="field-name">عجلة</div>
+          </div>
+          <div class="style-field">
+            <img src="${style.mouse || ''}" alt="" onerror="this.style.display='none'" />
+            <div class="field-name">مؤشر</div>
+          </div>
+        </div>
+      </div>
+    `;
+  });
+  
+  // Delete style listeners
+  list.querySelectorAll('.delete-style').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const key = btn.dataset.key;
+      delete optionsData.style[key];
+      renderStyleOptions();
+      showToast('تم حذف الهوية البصرية', 'success');
+    });
+  });
+}
+
+function attachDeleteListeners() {
+  document.querySelectorAll('.delete-opt').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const type = btn.dataset.type;
+      const key = btn.dataset.key;
+      delete optionsData[type][key];
+      renderAll();
+      showToast('تم الحذف', 'success');
+    });
+  });
+}
+
+// Add buttons
+document.getElementById('addMouseBtn').addEventListener('click', () => {
+  const name = document.getElementById('mouseNameInput').value.trim();
+  const url = document.getElementById('mouseUrlInput').value.trim();
+  if (!name || !url) { showToast('أدخل الاسم والرابط', 'error'); return; }
+  optionsData.mouse[name] = url;
+  document.getElementById('mouseNameInput').value = '';
+  document.getElementById('mouseUrlInput').value = '';
+  renderMouseOptions();
+  showToast('تمت الإضافة!', 'success');
+});
+
+document.getElementById('addBgBtn').addEventListener('click', () => {
+  const name = document.getElementById('bgNameInput').value.trim();
+  const url = document.getElementById('bgUrlInput').value.trim();
+  if (!name || !url) { showToast('أدخل الاسم والرابط', 'error'); return; }
+  optionsData.background[name] = url;
+  document.getElementById('bgNameInput').value = '';
+  document.getElementById('bgUrlInput').value = '';
+  renderBgOptions();
+  showToast('تمت الإضافة!', 'success');
+});
+
+document.getElementById('addSoundBtn').addEventListener('click', () => {
+  const name = document.getElementById('soundNameInput').value.trim();
+  const url = document.getElementById('soundUrlInput').value.trim();
+  if (!name || !url) { showToast('أدخل الاسم والرابط', 'error'); return; }
+  optionsData.sound[name] = url;
+  document.getElementById('soundNameInput').value = '';
+  document.getElementById('soundUrlInput').value = '';
+  renderSoundOptions();
+  showToast('تمت الإضافة!', 'success');
+});
+
+document.getElementById('addStyleBtn').addEventListener('click', () => {
+  const name = document.getElementById('styleNameInput').value.trim();
+  const image = document.getElementById('styleImageInput').value.trim();
+  if (!name) { showToast('أدخل اسم الهوية', 'error'); return; }
+  optionsData.style[name] = {
+    image: image || '',
+    background: document.getElementById('styleBgInput').value.trim() || '',
+    circle: document.getElementById('styleCircleInput').value.trim() || '',
+    mouse: document.getElementById('styleMouseInput').value.trim() || '',
+  };
+  document.getElementById('styleNameInput').value = '';
+  document.getElementById('styleImageInput').value = '';
+  document.getElementById('styleBgInput').value = '';
+  document.getElementById('styleCircleInput').value = '';
+  document.getElementById('styleMouseInput').value = '';
+  renderStyleOptions();
+  showToast('تمت إضافة الهوية البصرية!', 'success');
+});
+
+// Save all to DB
+document.getElementById('saveAllBtn').addEventListener('click', async () => {
+  try {
+    const optionsRef = doc(db, 'options', 'options');
+    await setDoc(optionsRef, optionsData, { merge: true });
+    showToast('تم حفظ جميع الخيارات بنجاح!', 'success');
+  } catch (e) {
+    console.error('Error saving:', e);
+    showToast('حدث خطأ أثناء الحفظ', 'error');
+  }
+});
+
+onAuthStateChanged(auth, (user) => {
+  if (!user) { window.location.href = 'login.html'; }
+});
+
+loadOptions();
+</script>
+</body>
+</html>

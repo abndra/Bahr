@@ -1,0 +1,855 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>أنشطتي - bahr</title>
+<link rel="icon" href="images/bahr.png" />
+<link href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@400;500;600;700;800&family=Fredoka:wght@400;500;600;700&family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root {
+  --primary: #2563eb;
+  --primary-light: #60a5fa;
+  --primary-dark: #1e40af;
+  --accent: #6366f1;
+  --accent-light: #818cf8;
+  --bg-dark: #0b1224;
+  --bg-mid: #0f1a3a;
+  --bg-darker: #070d1c;
+  --card-bg: rgba(12, 20, 48, 0.88);
+  --border-color: rgba(96, 165, 250, 0.15);
+  --text: #f1f5f9;
+  --text-muted: #94a3b8;
+  --success: #10b981;
+  --gold: #fbbf24;
+  --danger: #ef4444;
+  --glass: rgba(255, 255, 255, 0.03);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  font-family: 'Tajawal', 'Baloo Bhaijaan 2', 'Fredoka', sans-serif;
+  background: linear-gradient(160deg, var(--bg-dark) 0%, var(--bg-mid) 40%, var(--bg-darker) 100%);
+  color: var(--text);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+body::before {
+  content: '';
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background:
+    radial-gradient(1.5px 1.5px at 10% 20%, rgba(96, 165, 250, 0.3), transparent),
+    radial-gradient(1px 1px at 30% 60%, rgba(99, 102, 241, 0.22), transparent),
+    radial-gradient(1.5px 1.5px at 50% 30%, rgba(96, 165, 250, 0.2), transparent),
+    radial-gradient(1px 1px at 70% 80%, rgba(37, 99, 235, 0.25), transparent);
+  pointer-events: none;
+  z-index: 0;
+  animation: shimmer 6s ease-in-out infinite alternate;
+}
+@keyframes shimmer { 0% { opacity: 0.4; } 100% { opacity: 1; } }
+
+.bg-orb {
+  position: fixed;
+  border-radius: 50%;
+  filter: blur(90px);
+  pointer-events: none;
+  z-index: 0;
+  animation: orbDrift 12s ease-in-out infinite;
+}
+.bg-orb-1 { width: 300px; height: 300px; background: rgba(37, 99, 235, 0.12); top: -80px; left: -60px; }
+.bg-orb-2 { width: 240px; height: 240px; background: rgba(99, 102, 241, 0.08); bottom: -40px; right: -40px; animation-delay: 4s; }
+@keyframes orbDrift {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  33% { transform: translate(20px, -18px) scale(1.06); }
+  66% { transform: translate(-12px, 10px) scale(0.95); }
+}
+
+.navbar {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  background: rgba(10, 16, 36, 0.92);
+  backdrop-filter: blur(24px);
+  border-bottom: 1px solid var(--border-color);
+  padding: 0 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  z-index: 1000;
+  height: 56px;
+}
+.nav-group { display: flex; align-items: center; gap: 10px; }
+.nav-btn {
+  display: flex; align-items: center; justify-content: center;
+  padding: 8px 16px;
+  background: rgba(37, 99, 235, 0.08);
+  border: 1.5px solid rgba(37, 99, 235, 0.2);
+  border-radius: 12px;
+  color: var(--text); font-weight: 700; font-size: 0.82rem;
+  cursor: pointer; gap: 7px; font-family: inherit;
+  transition: all 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+  text-decoration: none;
+}
+.nav-btn:hover {
+  background: rgba(37, 99, 235, 0.15);
+  border-color: var(--primary);
+  transform: translateY(-2px);
+  box-shadow: 0 4px 16px rgba(37, 99, 235, 0.2);
+}
+.nav-btn.logout {
+  background: rgba(239, 68, 68, 0.06);
+  border-color: rgba(239, 68, 68, 0.2);
+  color: #fca5a5;
+}
+.nav-btn.logout:hover {
+  background: rgba(239, 68, 68, 0.15);
+  border-color: #ef4444;
+}
+.nav-btn svg { width: 14px; height: 14px; flex-shrink: 0; }
+
+.coins-badge {
+  display: flex; align-items: center; gap: 7px;
+  padding: 6px 14px;
+  background: linear-gradient(135deg, rgba(251, 191, 36, 0.1), rgba(245, 158, 11, 0.06));
+  border: 1.5px solid rgba(251, 191, 36, 0.3);
+  border-radius: 20px;
+}
+.coin-dot { width: 15px; height: 15px; border-radius: 50%; background: linear-gradient(135deg, #fbbf24, #f59e0b); box-shadow: 0 0 8px rgba(251, 191, 36, 0.5); }
+.coin-count { color: var(--gold); font-size: 0.88rem; font-weight: 800; }
+
+.user-chip {
+  display: flex; align-items: center; gap: 8px;
+  padding: 3px 12px 3px 4px;
+  background: rgba(0, 0, 0, 0.2);
+  border: 1.5px solid var(--border-color);
+  border-radius: 24px;
+  text-decoration: none;
+}
+.user-avatar { width: 30px; height: 30px; border-radius: 50%; border: 2px solid var(--primary); object-fit: cover; }
+.user-name { color: var(--text); font-weight: 700; font-size: 0.82rem; max-width: 100px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.lang-btn {
+  width: 34px; height: 34px; border-radius: 50%;
+  background: rgba(37, 99, 235, 0.1);
+  border: 1.5px solid rgba(37, 99, 235, 0.25);
+  color: var(--primary-light); font-weight: 800; font-size: 0.75rem;
+  cursor: pointer; display: flex; align-items: center; justify-content: center;
+  font-family: inherit; transition: all 0.35s;
+}
+.lang-btn:hover { background: var(--primary); color: white; }
+
+.main-content {
+  padding: 80px 20px 40px;
+  max-width: 1100px;
+  margin: 0 auto;
+  position: relative;
+  z-index: 10;
+}
+
+.page-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 30px;
+  flex-wrap: wrap;
+  gap: 15px;
+  animation: fadeUp 0.7s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(25px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.page-title {
+  font-size: 2rem;
+  font-weight: 900;
+  background: linear-gradient(135deg, var(--primary-light), var(--accent-light));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.create-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+  padding: 12px 24px;
+  border-radius: 14px;
+  color: white;
+  text-decoration: none;
+  font-weight: 700;
+  font-size: 0.92rem;
+  transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+  box-shadow: 0 10px 30px rgba(37, 99, 235, 0.4);
+  border: none;
+  cursor: pointer;
+  font-family: inherit;
+}
+.create-btn:hover {
+  transform: translateY(-4px) scale(1.02);
+  box-shadow: 0 15px 40px rgba(37, 99, 235, 0.5);
+}
+.create-btn svg { width: 18px; height: 18px; }
+
+.activities-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+  gap: 25px;
+}
+
+.activity-card {
+  background: var(--card-bg);
+  backdrop-filter: blur(24px);
+  border: 2px solid var(--border-color);
+  border-radius: 20px;
+  overflow: hidden;
+  transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+  box-shadow: 0 16px 48px rgba(0, 0, 0, 0.3);
+  position: relative;
+}
+.activity-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--primary), var(--accent), var(--primary-light));
+}
+.activity-card:hover {
+  transform: translateY(-8px);
+  border-color: var(--primary);
+  box-shadow: 0 20px 50px rgba(37, 99, 235, 0.3);
+}
+
+.activity-image {
+  width: 100%;
+  height: 180px;
+  object-fit: cover;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.activity-content { padding: 22px; }
+
+.activity-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+
+.activity-title {
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.activity-type {
+  background: linear-gradient(135deg, var(--primary), var(--accent));
+  padding: 5px 12px;
+  border-radius: 20px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: white;
+}
+
+.activity-desc {
+  color: var(--text-muted);
+  font-size: 0.9rem;
+  line-height: 1.5;
+  margin-bottom: 15px;
+}
+
+.activity-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+
+.action-btn {
+  flex: 1;
+  min-width: 80px;
+  padding: 11px 16px;
+  border-radius: 10px;
+  border: none;
+  font-weight: 600;
+  font-size: 0.85rem;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-family: inherit;
+  white-space: nowrap;
+}
+
+.action-btn.edit {
+  background: rgba(37, 99, 235, 0.15);
+  color: var(--primary-light);
+  border: 1px solid rgba(37, 99, 235, 0.3);
+}
+.action-btn.edit:hover { background: var(--primary); color: white; }
+
+.action-btn.delete {
+  background: rgba(239, 68, 68, 0.15);
+  color: var(--danger);
+  border: 1px solid rgba(239, 68, 68, 0.3);
+}
+.action-btn.delete:hover { background: var(--danger); color: white; }
+
+.action-btn.share {
+  background: rgba(16, 185, 129, 0.15);
+  color: var(--success);
+  border: 1px solid rgba(16, 185, 129, 0.3);
+}
+.action-btn.share:hover { background: var(--success); color: white; }
+
+/* ===== EMPTY STATE ===== */
+.empty-state {
+  text-align: center;
+  padding: 60px 20px;
+}
+.empty-icon { font-size: 4rem; margin-bottom: 20px; }
+.empty-title { font-size: 1.5rem; font-weight: 700; margin-bottom: 10px; }
+.empty-desc { color: var(--text-muted); font-size: 1rem; margin-bottom: 25px; }
+
+/* ===== TOAST ===== */
+.toast {
+  position: fixed;
+  top: 20px;
+  left: 50%;
+  transform: translateX(-50%) translateY(-120%) scale(0.9);
+  padding: 14px 28px;
+  border-radius: 16px;
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: white;
+  z-index: 9999;
+  transition: all 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+  backdrop-filter: blur(16px);
+  max-width: 380px;
+  text-align: center;
+  font-family: inherit;
+  box-shadow: 0 12px 40px rgba(0,0,0,0.35);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+.toast.show { transform: translateX(-50%) translateY(0) scale(1); opacity: 1; visibility: visible; }
+.toast.hide { transform: translateX(-50%) translateY(-120%) scale(0.9); opacity: 0; visibility: hidden; }
+.toast.success { background: linear-gradient(135deg, rgba(16, 185, 129, 0.95), rgba(5, 150, 105, 0.95)); border: 1px solid rgba(16, 185, 129, 0.5); }
+.toast.error { background: linear-gradient(135deg, rgba(220, 50, 50, 0.95), rgba(180, 30, 30, 0.95)); border: 1px solid rgba(239, 68, 68, 0.5); }
+
+/* ===== MODAL ===== */
+.modal-overlay {
+  position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+  background: rgba(0, 0, 0, 0.8);
+  backdrop-filter: blur(5px);
+  z-index: 3000;
+  display: none;
+  align-items: center;
+  justify-content: center;
+}
+.modal-overlay.show { display: flex; }
+.modal-content {
+  background: var(--card-bg);
+  border: 1px solid var(--border-color);
+  border-radius: 20px;
+  padding: 30px;
+  max-width: 500px;
+  width: 90%;
+  text-align: center;
+  backdrop-filter: blur(24px);
+}
+.modal-icon { font-size: 3rem; margin-bottom: 15px; }
+.modal-title { font-size: 1.3rem; font-weight: 700; margin-bottom: 10px; }
+.modal-desc { color: var(--text-muted); margin-bottom: 20px; }
+.modal-actions { display: flex; gap: 15px; justify-content: center; }
+.modal-btn {
+  flex: 1; padding: 12px 20px; border-radius: 10px; border: none;
+  font-weight: 600; font-size: 1rem; cursor: pointer;
+  transition: all 0.3s ease; font-family: inherit;
+}
+.modal-btn.cancel { background: rgba(148, 163, 184, 0.2); color: var(--text-muted); }
+.modal-btn.cancel:hover { background: rgba(148, 163, 184, 0.3); }
+.modal-btn.confirm { background: var(--danger); color: white; }
+.modal-btn.confirm:hover { background: #dc2626; transform: translateY(-2px); }
+
+/* Share modal */
+.share-preview {
+  background: rgba(0, 0, 0, 0.3);
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  padding: 20px;
+  margin-bottom: 20px;
+}
+.share-preview-title { font-weight: 700; margin-bottom: 10px; color: var(--primary-light); }
+.share-link-container { display: flex; gap: 10px; margin-bottom: 15px; }
+.share-link-input {
+  flex: 1; padding: 12px 15px;
+  background: rgba(0, 0, 0, 0.3);
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  color: var(--text); font-size: 0.9rem; font-family: inherit;
+}
+.copy-btn {
+  padding: 12px 20px;
+  background: var(--primary);
+  border: none; border-radius: 8px;
+  color: white; font-weight: 600;
+  cursor: pointer; font-family: inherit;
+}
+.copy-btn:hover { background: var(--primary-light); }
+
+/* ===== PRIVATE TOGGLE IN SHARE MODAL ===== */
+.private-toggle-container {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 16px;
+  background: rgba(0, 0, 0, 0.2);
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  margin-bottom: 15px;
+}
+.private-toggle-label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 600;
+  font-size: 0.92rem;
+}
+.private-toggle-label .icon { font-size: 1.2rem; }
+.private-toggle-switch {
+  position: relative;
+  width: 52px;
+  height: 28px;
+  border-radius: 14px;
+  cursor: pointer;
+  transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+  background: var(--danger);
+}
+.private-toggle-switch.active {
+  background: var(--success);
+}
+.private-toggle-switch::after {
+  content: '';
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 22px;
+  height: 22px;
+  background: white;
+  border-radius: 50%;
+  transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+  box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+}
+.private-toggle-switch.active::after {
+  left: 27px;
+}
+.private-status {
+  font-size: 0.78rem;
+  font-weight: 700;
+  margin-top: 4px;
+}
+.private-status.public { color: var(--danger); }
+.private-status.private { color: var(--success); }
+
+/* ===== RESPONSIVE ===== */
+@media (max-width: 480px) {
+  .user-name { display: none; }
+  .nav-btn span { display: none; }
+  .page-header { flex-direction: column; align-items: flex-start; }
+  .page-title { font-size: 1.5rem; }
+  .activities-grid { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+<div class="bg-orb bg-orb-1"></div>
+<div class="bg-orb bg-orb-2"></div>
+
+<div class="toast" id="toast"></div>
+
+<nav class="navbar">
+  <div class="nav-group">
+    <div class="user-chip" id="userProfileBtn">
+      <img class="user-avatar" id="navAvatar" src="" alt="">
+      <span class="user-name" id="navUsername">...</span>
+    </div>
+    <div class="coins-badge">
+      <div class="coin-dot"></div>
+      <span class="coin-count" id="navCoins">0</span>
+    </div>
+  </div>
+
+  <div class="nav-group">
+    <a href="home.html" class="nav-btn">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+      <span data-i18n="home">الرئيسية</span>
+    </a>
+    <a href="activities.html" class="nav-btn">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      <span data-i18n="create_new">إنشاء نشاط</span>
+    </a>
+    <button class="lang-btn" id="langBtn">E</button>
+    <button class="nav-btn logout" id="logoutBtn">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+      <span data-i18n="logout">خروج</span>
+    </button>
+  </div>
+</nav>
+
+<main class="main-content">
+  <header class="page-header">
+    <h1 class="page-title" data-i18n="my_activities">📋 أنشطتي</h1>
+    <a href="activities.html" class="create-btn">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      <span data-i18n="create_activity">إنشاء نشاط جديد</span>
+    </a>
+  </header>
+  
+  <div id="activitiesContainer"></div>
+</main>
+
+<!-- Confirm Delete Modal -->
+<div class="modal-overlay" id="deleteModal">
+  <div class="modal-content">
+    <div class="modal-icon">🗑️</div>
+    <h3 class="modal-title" data-i18n="confirm_delete">تأكيد الحذف</h3>
+    <p class="modal-desc" data-i18n="delete_warning">هل أنت متأكد من حذف هذا النشاط؟ لا يمكن التراجع عن هذا الإجراء.</p>
+    <div class="modal-actions">
+      <button class="modal-btn cancel" id="cancelDelete" data-i18n="cancel">إلغاء</button>
+      <button class="modal-btn confirm" id="confirmDelete" data-i18n="delete">حذف</button>
+    </div>
+  </div>
+</div>
+
+<!-- Share Modal with Private Toggle -->
+<div class="modal-overlay" id="shareModal">
+  <div class="modal-content">
+    <div class="modal-icon">🔗</div>
+    <h3 class="modal-title">مشاركة النشاط</h3>
+    <div class="share-preview">
+      <div class="share-preview-title" id="shareActivityName">اسم النشاط</div>
+      
+      <!-- Private Toggle -->
+      <div class="private-toggle-container">
+        <div>
+          <div class="private-toggle-label">
+            <span class="icon">🔒</span>
+            <span>نشاط خاص</span>
+          </div>
+          <div class="private-status public" id="privateStatusText">النشاط عام - يمكن للجميع رؤيته</div>
+        </div>
+        <div class="private-toggle-switch" id="sharePrivateToggle"></div>
+      </div>
+      
+      <div class="share-link-container">
+        <input type="text" class="share-link-input" id="shareLink" readonly>
+        <button class="copy-btn" id="copyLinkBtn">نسخ</button>
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="modal-btn cancel" id="closeShareModal">إغلاق</button>
+    </div>
+  </div>
+</div>
+
+<script type="module">
+import {
+  auth, db, signOut, getUserByEmail,
+  query, where, collection, getDocs, doc, getDoc,
+  addDoc, updateDoc,
+} from './bahr.js';
+import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+import {
+  deleteDoc,
+  onSnapshot,
+} from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+const activitiesContainer = document.getElementById('activitiesContainer');
+const toast = document.getElementById('toast');
+const deleteModal = document.getElementById('deleteModal');
+const cancelDelete = document.getElementById('cancelDelete');
+const confirmDelete = document.getElementById('confirmDelete');
+const logoutBtn = document.getElementById('logoutBtn');
+const langToggle = document.getElementById('langBtn');
+const shareModal = document.getElementById('shareModal');
+const shareLink = document.getElementById('shareLink');
+const shareActivityName = document.getElementById('shareActivityName');
+const copyLinkBtn = document.getElementById('copyLinkBtn');
+const closeShareModal = document.getElementById('closeShareModal');
+const sharePrivateToggle = document.getElementById('sharePrivateToggle');
+const privateStatusText = document.getElementById('privateStatusText');
+
+let currentLang = localStorage.getItem('bahr_lang') || 'ar';
+let activityToDelete = null;
+let currentShareActivityId = null;
+let currentShareIsPrivate = false;
+const userId = localStorage.getItem('bahr_userId');
+
+const translations = {
+  ar: {
+    my_activities: "📋 أنشطتي",
+    create_activity: "إنشاء نشاط جديد",
+    create_new: "إنشاء نشاط",
+    no_activities: "لا توجد أنشطة بعد",
+    no_activities_desc: "ابدأ بإنشاء نشاطك الأول الآن!",
+    edit: "تعديل",
+    delete: "حذف",
+    share: "مشاركة",
+    confirm_delete: "تأكيد الحذف",
+    delete_warning: "هل أنت متأكد من حذف هذا النشاط؟ لا يمكن التراجع عن هذا الإجراء.",
+    cancel: "إلغاء",
+    deleted_success: "تم حذف النشاط بنجاح",
+    link_copied: "تم نسخ الرابط!",
+    logout: "خروج",
+    home: "الرئيسية",
+    spin_wheel: "عجلة الحظ",
+    private_on: "النشاط خاص - لا يمكن لأحد رؤيته",
+    private_off: "النشاط عام - يمكن للجميع رؤيته",
+    private_updated: "تم تحديث حالة النشاط",
+  },
+  en: {
+    my_activities: "📋 My Activities",
+    create_activity: "Create New Activity",
+    create_new: "Create Activity",
+    no_activities: "No activities yet",
+    no_activities_desc: "Start by creating your first activity now!",
+    edit: "Edit",
+    delete: "Delete",
+    share: "Share",
+    confirm_delete: "Confirm Delete",
+    delete_warning: "Are you sure you want to delete this activity? This action cannot be undone.",
+    cancel: "Cancel",
+    deleted_success: "Activity deleted successfully",
+    link_copied: "Link copied!",
+    logout: "Logout",
+    home: "Home",
+    spin_wheel: "Spin Wheel",
+    private_on: "Activity is private - no one can see it",
+    private_off: "Activity is public - everyone can see it",
+    private_updated: "Activity status updated",
+  }
+};
+
+function updateLanguage() {
+  document.documentElement.lang = currentLang;
+  document.documentElement.dir = currentLang === 'ar' ? 'rtl' : 'ltr';
+  langToggle.textContent = currentLang === 'ar' ? 'E' : 'ع';
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    const key = el.getAttribute('data-i18n');
+    if (translations[currentLang][key]) el.textContent = translations[currentLang][key];
+  });
+}
+
+langToggle.addEventListener('click', () => {
+  currentLang = currentLang === 'ar' ? 'en' : 'ar';
+  localStorage.setItem('bahr_lang', currentLang);
+  updateLanguage();
+  loadActivities();
+});
+
+let toastTimer = null;
+function showToast(message, type = 'success') {
+  if (toastTimer) clearTimeout(toastTimer);
+  toast.className = 'toast';
+  toast.textContent = message;
+  void toast.offsetWidth;
+  toast.className = `toast ${type} show`;
+  toastTimer = setTimeout(() => {
+    toast.classList.remove('show');
+    toast.classList.add('hide');
+    setTimeout(() => { toast.className = 'toast'; toast.textContent = ''; }, 500);
+  }, 4000);
+}
+
+if (!userId) {
+  window.location.href = 'index.html';
+}
+
+onAuthStateChanged(auth, async (user) => {
+  if (!user) { window.location.href = 'index.html'; return; }
+  const q = query(collection(db, 'users'), where('uid', '==', user.uid));
+  const snapshot = await getDocs(q);
+  if (!snapshot.empty) {
+    const userData = snapshot.docs[0].data();
+    document.getElementById('navAvatar').src = userData.profile || '';
+    document.getElementById('navUsername').textContent = userData.username || '';
+    document.getElementById('navCoins').textContent = userData.coin || 0;
+  }
+  loadActivities();
+});
+
+async function loadActivities() {
+  try {
+    const q = query(collection(db, 'activities'), where('userId', '==', userId));
+    const snapshot = await getDocs(q);
+    activitiesContainer.innerHTML = '';
+    if (snapshot.empty) {
+      activitiesContainer.innerHTML = `
+        <div class="empty-state">
+          <div class="empty-icon">📭</div>
+          <h2 class="empty-title">${translations[currentLang].no_activities}</h2>
+          <p class="empty-desc">${translations[currentLang].no_activities_desc}</p>
+          <a href="activities.html" class="create-btn">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            <span>${translations[currentLang].create_activity}</span>
+          </a>
+        </div>
+      `;
+      return;
+    }
+    const grid = document.createElement('div');
+    grid.className = 'activities-grid';
+    snapshot.forEach((docSnap) => {
+      const activity = docSnap.data();
+      const card = createActivityCard(docSnap.id, activity);
+      grid.appendChild(card);
+    });
+    activitiesContainer.appendChild(grid);
+  } catch (error) {
+    console.error('Error loading activities:', error);
+  }
+}
+
+function createActivityCard(activityId, activity) {
+  const card = document.createElement('div');
+  card.className = 'activity-card';
+  const typeLabels = { spin: translations[currentLang].spin_wheel };
+  const defaultImage = 'https://res.cloudinary.com/dgoss36do/image/upload/v1770050365/fepyosxrnu6yfmbtfqir.png';
+  
+  card.innerHTML = `
+    <img src="${activity.image || defaultImage}" alt="${activity.title}" class="activity-image" onerror="this.src='${defaultImage}'"/>
+    <div class="activity-content">
+      <div class="activity-header">
+        <h3 class="activity-title">${activity.title || 'نشاط'}</h3>
+        <span class="activity-type">${typeLabels[activity.type] || activity.type}</span>
+      </div>
+      <p class="activity-desc">${activity.description || (currentLang === 'ar' ? 'نشاط تفاعلي' : 'Interactive activity')}</p>
+      <div class="activity-actions">
+        <button class="action-btn edit" data-id="${activityId}" data-type="${activity.type}">
+          ✏️ <span>${translations[currentLang].edit}</span>
+        </button>
+        <button class="action-btn delete" data-id="${activityId}">
+          🗑️ <span>${translations[currentLang].delete}</span>
+        </button>
+        <button class="action-btn share" data-id="${activityId}" data-title="${activity.title}" data-private="${!!activity.private}">
+          🔗 <span>${translations[currentLang].share}</span>
+        </button>
+      </div>
+    </div>
+  `;
+  
+  card.querySelector('.action-btn.edit').addEventListener('click', () => {
+    const editPages = { spin: 'spin.html' };
+    const page = editPages[activity.type] || 'spin.html';
+    window.location.href = `${page}?edit=${activityId}`;
+  });
+  
+  card.querySelector('.action-btn.delete').addEventListener('click', () => {
+    activityToDelete = activityId;
+    deleteModal.classList.add('show');
+  });
+  
+  card.querySelector('.action-btn.share').addEventListener('click', () => {
+    currentShareActivityId = activityId;
+    currentShareIsPrivate = activity.private === true;
+    const shareUrl = `${window.location.origin}/play.html?id=${activityId}`;
+    shareLink.value = shareUrl;
+    shareActivityName.textContent = activity.title || 'نشاط';
+    
+    // Update private toggle
+    sharePrivateToggle.classList.toggle('active', currentShareIsPrivate);
+    updatePrivateStatus();
+    
+    shareModal.classList.add('show');
+  });
+  
+  return card;
+}
+
+function updatePrivateStatus() {
+  if (currentShareIsPrivate) {
+    privateStatusText.textContent = translations[currentLang].private_on;
+    privateStatusText.className = 'private-status private';
+  } else {
+    privateStatusText.textContent = translations[currentLang].private_off;
+    privateStatusText.className = 'private-status public';
+  }
+}
+
+// Private toggle click handler
+sharePrivateToggle.addEventListener('click', async () => {
+  currentShareIsPrivate = !currentShareIsPrivate;
+  sharePrivateToggle.classList.toggle('active', currentShareIsPrivate);
+  updatePrivateStatus();
+  
+  // Update in Firestore
+  if (currentShareActivityId) {
+    try {
+      await updateDoc(doc(db, 'activities', currentShareActivityId), {
+        private: currentShareIsPrivate
+      });
+      showToast(translations[currentLang].private_updated, 'success');
+    } catch (error) {
+      console.error('Error updating private status:', error);
+      showToast('حدث خطأ', 'error');
+      // Revert
+      currentShareIsPrivate = !currentShareIsPrivate;
+      sharePrivateToggle.classList.toggle('active', currentShareIsPrivate);
+      updatePrivateStatus();
+    }
+  }
+});
+
+copyLinkBtn.addEventListener('click', () => {
+  shareLink.select();
+  navigator.clipboard.writeText(shareLink.value).then(() => {
+    showToast(translations[currentLang].link_copied, 'success');
+    copyLinkBtn.textContent = '✅ تم!';
+    setTimeout(() => { copyLinkBtn.textContent = 'نسخ'; }, 2000);
+  });
+});
+
+closeShareModal.addEventListener('click', () => {
+  shareModal.classList.remove('show');
+});
+
+cancelDelete.addEventListener('click', () => {
+  deleteModal.classList.remove('show');
+  activityToDelete = null;
+});
+
+confirmDelete.addEventListener('click', async () => {
+  if (!activityToDelete) return;
+  try {
+    const activityRef = doc(db, 'activities', activityToDelete);
+    await deleteDoc(activityRef);
+    showToast(translations[currentLang].deleted_success, 'success');
+    loadActivities();
+  } catch (error) {
+    console.error('Error deleting activity:', error);
+    showToast('حدث خطأ أثناء الحذف', 'error');
+  }
+  deleteModal.classList.remove('show');
+  activityToDelete = null;
+});
+
+logoutBtn.addEventListener('click', async () => {
+  await signOut(auth);
+  localStorage.removeItem('bahr_userId');
+  window.location.href = 'index.html';
+});
+
+deleteModal.addEventListener('click', (e) => {
+  if (e.target === deleteModal) { deleteModal.classList.remove('show'); activityToDelete = null; }
+});
+shareModal.addEventListener('click', (e) => {
+  if (e.target === shareModal) { shareModal.classList.remove('show'); }
+});
+
+updateLanguage();
+</script>
+
+</body>
+</html>
